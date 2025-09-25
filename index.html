@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Country Info</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background:
+                linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                url('https://t3.ftcdn.net/jpg/06/38/82/84/360_F_638828406_PzMZUd8vOJVt27D5rL89jC6x9oD4DCjE.jpg') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            color: white;
+        }
+
+        .overlay {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .country-info {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        img.flag {
+            max-width: 100%;
+            height: auto;
+            margin-bottom: 15px;
+        }
+
+        .search-box {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 25px;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 30px;
+        }
+
+        .search-box input {
+            font-size: 1.25rem;
+            padding: 12px;
+        }
+
+        .search-box button {
+            font-size: 1.25rem;
+            padding: 12px 20px;
+        }
+
+        .map-link {
+            margin-top: 15px;
+        }
+
+        .map-link a {
+            color: #0d6efd;
+            text-decoration: underline;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="overlay text-center">
+        <h1 class="mb-4">Know About the Country</h1>
+
+        <!-- Larger Search Box with Gradient Background -->
+        <div class="search-box d-flex justify-content-center">
+            <input type="text" class="form-control me-3" placeholder="Enter country name" id="country">
+            <button onclick="countrysearch()" type="button" class="btn btn-success">Search</button>
+        </div>
+
+        <!-- Country Info Section -->
+        <div id="country-info" class="country-info">
+            
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const countrysearch = async () => {
+            // console.log(country.value);
+            const respo = await fetch(`https://restcountries.com/v3.1/name/${country.value}?fullText=true`)
+            // console.log(respo);
+            respo.json().then((data) => {
+                // console.log(data);
+               let lang=[]
+                for( code in data[0].languages){
+                    lang.push(data[0].languages[code])
+                }
+
+                let curr=''
+                for( code in data[0].currencies){
+                    curr= `${data[0].currencies[code].name} - ${data[0].currencies[code].symbol}`
+                }
+
+                data.forEach(element => {
+                    // console.log(element);
+                    document.getElementById("country-info").innerHTML = `
+                    <div class="row">
+                <!-- First Column: Flag, Country Name, Official Name -->
+                <div class="col-md-4 text-center">
+                    <img src="${element.flags.png}" alt=" Flag" class="flag img-fluid">
+                    <h3>${element.name.common}</h3>
+                    <p><strong>Official Name:</strong><br> ${element.name.official}</p>
+                </div>
+
+                <!-- Second Column: Other Details + Google Map Link -->
+                <div class="col-md-8 text-start">
+                    <p><strong>Borders:</strong> ${element.borders}</p>
+                    <p><strong>Area:</strong> ${element.area} km²</p>
+                      <p><strong>Capital:</strong> ${element.capital} </p>
+                    <p><strong>Population:</strong> ${element.population}</p>
+                    <p><strong>Time Zone:</strong> ${element.timezones}</p>
+                    <p><strong>Continent:</strong> ${element.continents}</p>
+
+                    <p><strong>languages:</strong> ${lang.join(", ")}</p>
+                    <p><strong>currencies:</strong> ${curr}</p>
+
+                    <!-- Google Map Link -->
+                    <div class="map-link">
+                        <a rel="noopener noreferrer" href="${element.maps.googleMaps}" target="_blank">View
+                            ${element.name.common} on Google Map</a>
+                    </div>
+                </div>
+            
+                    `
+                });
+
+
+
+                let countryname= data[0].name.common
+                console.log(countryname);
+
+                let offi= data[0].name.official
+                console.log(offi);
+
+                let capital= data[0].capital[0]
+                console.log(capital);
+
+                let border= data[0].borders
+                console.log(border);
+
+                let area= data[0].area
+                console.log(area);
+
+                let map= data[0].maps.googleMaps
+                console.log(map);
+
+                let population= data[0].population
+                console.log(population);
+
+                let timezone= data[0].timezones[0]
+                console.log(timezone);
+
+                let continent= data[0].continents[0]
+                console.log(continent);
+
+                let flag= data[0].flags.png
+                console.log(flag);
+
+                let currency= data[0].currencies[Object.keys(data[0].currencies)[0]].name
+                console.log(currency);
+
+                let language= Object.keys(data[0].languages).map(key => data[0].languages[key]).join(", ")
+                console.log(language);
+                
+
+            })
+
+        }
+    </script>
+</body>
+
+</html>
